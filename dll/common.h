@@ -16,6 +16,7 @@ struct Reglages {
     std::string salon;
     int port;
     bool actif;
+    bool upnp;     // ouvrir le port sur la box automatiquement
 };
 extern Reglages g_cfg;
 void ChargerReglages();

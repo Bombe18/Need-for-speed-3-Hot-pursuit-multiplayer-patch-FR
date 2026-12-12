@@ -64,12 +64,14 @@ void ChargerReglages()
     if (g_cfg.pseudo.empty()) g_cfg.pseudo = "Joueur";
     GetPrivateProfileStringA("nfs3online", "salon", "nfs3-online-public", buf, sizeof buf, ini.c_str());
     g_cfg.salon = buf;
-    g_cfg.port = GetPrivateProfileIntA("nfs3online", "port", 1030, ini.c_str());
+    g_cfg.port = GetPrivateProfileIntA("nfs3online", "port", 8080, ini.c_str());
     g_cfg.actif = GetPrivateProfileIntA("nfs3online", "actif", 1, ini.c_str()) != 0;
+    g_cfg.upnp = GetPrivateProfileIntA("nfs3online", "upnp", 1, ini.c_str()) != 0;
     if (GetFileAttributesA(ini.c_str()) == INVALID_FILE_ATTRIBUTES) {
         WritePrivateProfileStringA("nfs3online", "salon", g_cfg.salon.c_str(), ini.c_str());
         WritePrivateProfileStringA("nfs3online", "pseudo", "", ini.c_str());
         WritePrivateProfileStringA("nfs3online", "actif", "1", ini.c_str());
+        WritePrivateProfileStringA("nfs3online", "port", "8080", ini.c_str());
     }
 }
 
@@ -95,11 +97,13 @@ static void ChargerVraie()
 
 // Fonctions simplement transmises
 #define PASS(n) extern "C" __declspec(naked) void x_##n() { __asm { jmp r_##n } }
-PASS(accept) PASS(bind) PASS(getsockname) PASS(htons) PASS(inet_ntoa) PASS(ioctlsocket)
+PASS(accept) PASS(getsockname) PASS(htons) PASS(inet_ntoa) PASS(ioctlsocket)
 PASS(ntohs) PASS(recv) PASS(recvfrom) PASS(select) PASS(send) PASS(sendto) PASS(setsockopt)
 PASS(shutdown) PASS(socket) PASS(gethostname) PASS(WSAGetLastError) PASS(__WSAFDIsSet)
 
 typedef int (WINAPI* t_listen)(SOCKET, int);
+typedef int (WINAPI* t_bind)(SOCKET, const sockaddr*, int);
+static const int PORT_JEU = 1030;   // port fixe dans NFS3.EXE, remplace par g_cfg.port (8080 par defaut)
 typedef int (WINAPI* t_closesocket)(SOCKET);
 typedef int (WINAPI* t_connect)(SOCKET, const sockaddr*, int);
 typedef unsigned long (WINAPI* t_inet_addr)(const char*);
@@ -124,6 +128,20 @@ extern "C" int WINAPI x_listen(SOCKET s, int backlog)
     return r;
 }
 
+extern "C" int WINAPI x_bind(SOCKET s, const sockaddr* a, int n)
+{
+    if (a && n >= (int)sizeof(sockaddr_in) && a->sa_family == AF_INET && g_cfg.actif) {
+        sockaddr_in in = *(const sockaddr_in*)a;
+        if (ntohs(in.sin_port) == PORT_JEU && g_cfg.port != PORT_JEU) {
+            in.sin_port = htons((u_short)g_cfg.port);
+            int r = ((t_bind)r_bind)(s, (sockaddr*)&in, sizeof in);
+            Log("bind(port %d -> %d) -> %d", PORT_JEU, g_cfg.port, r);
+            return r;
+        }
+    }
+    return ((t_bind)r_bind)(s, a, n);
+}
+
 extern "C" int WINAPI x_closesocket(SOCKET s)
 {
     HoteArreter(s);
@@ -132,8 +150,12 @@ extern "C" int WINAPI x_closesocket(SOCKET s)
 
 extern "C" int WINAPI x_connect(SOCKET s, const sockaddr* a, int n)
 {
-    const sockaddr_in* in = (const sockaddr_in*)a;
-    Log("connect(%s:%d)", inet_ntoa(in->sin_addr), ntohs(in->sin_port));
+    if (a && n >= (int)sizeof(sockaddr_in) && a->sa_family == AF_INET) {
+        sockaddr_in in = *(const sockaddr_in*)a;
+        if (g_cfg.actif && ntohs(in.sin_port) == PORT_JEU && g_cfg.port != PORT_JEU) in.sin_port = htons((u_short)g_cfg.port);
+        Log("connect(%s:%d)", inet_ntoa(in.sin_addr), ntohs(in.sin_port));
+        return ((t_connect)r_connect)(s, (sockaddr*)&in, sizeof in);
+    }
     return ((t_connect)r_connect)(s, a, n);
 }
 
@@ -155,6 +177,10 @@ static std::string Resoudre(const char* texte)
         return choix;
     }
     if (EstUneIp(t.c_str()) || !g_cfg.actif) return "";
+    char moi[256] = "";
+    typedef int (WINAPI* t_gethostname)(char*, int);
+    ((t_gethostname)r_gethostname)(moi, sizeof moi);
+    if (!t.empty() && _stricmp(t.c_str(), moi) == 0) return "";   // le jeu cherche sa propre adresse
     std::vector<Partie> ps;
     if (!ListerParties(ps) || ps.empty()) return "";
     if (t.empty() || t == "*") return ps[0].ip;

@@ -176,7 +176,6 @@ bool UpnpOuvrir(int port, const std::string& ipLocale)
             BSTR tcp = SysAllocString(L"TCP");
             BSTR ip = SysAllocString(W(ipLocale).c_str());
             BSTR desc = SysAllocString(L"NFS3 En ligne");
-            maps->Remove(port, tcp);
             IStaticPortMapping* m = NULL;
             HRESULT hr = maps->Add(port, tcp, port, ip, VARIANT_TRUE, desc, &m);
             ok = SUCCEEDED(hr);
@@ -216,8 +215,8 @@ static DWORD WINAPI HoteThread(LPVOID arg)
     char id[16];
     sprintf(id, "%08lx%04x", GetTickCount() ^ GetCurrentProcessId(), rand() & 0xFFFF);
     std::string ipL = IpLocale();
-    bool upnp = UpnpOuvrir(g_cfg.port, ipL);
-    Log("Hote : ip locale %s, UPnP %s", ipL.c_str(), upnp ? "OK" : "echec (ouvrir le port a la main)");
+    bool upnp = g_cfg.upnp && UpnpOuvrir(g_cfg.port, ipL);
+    Log("Hote : ip locale %s, UPnP %s", ipL.c_str(), upnp ? "OK" : (g_cfg.upnp ? "echec (ouvrir le port a la main)" : "desactive (port deja ouvert)"));
     std::string ip = IpPublique();
     Log("Hote : ip publique %s", ip.c_str());
     std::string nom = g_cfg.pseudo;
