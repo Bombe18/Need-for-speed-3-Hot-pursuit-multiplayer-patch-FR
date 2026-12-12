@@ -136,6 +136,12 @@ extern "C" int WINAPI x_bind(SOCKET s, const sockaddr* a, int n)
             in.sin_port = htons((u_short)g_cfg.port);
             int r = ((t_bind)r_bind)(s, (sockaddr*)&in, sizeof in);
             Log("bind(port %d -> %d) -> %d", PORT_JEU, g_cfg.port, r);
+            if (r != 0) {
+                // Port deja pris (une autre copie du jeu heberge sur cette machine) : on garde
+                // le port d'origine, sinon le jeu ferme la boite Session TCP.
+                r = ((t_bind)r_bind)(s, a, n);
+                Log("bind : 8080 occupe, repli sur %d -> %d", PORT_JEU, r);
+            }
             return r;
         }
     }

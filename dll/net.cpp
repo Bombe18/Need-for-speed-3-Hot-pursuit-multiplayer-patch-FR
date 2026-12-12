@@ -102,7 +102,8 @@ static long long JsonNum(const std::string& j, const char* key)
 bool Annoncer(const std::string& id, const std::string& ip, int port, bool ouverte, const std::string& nom)
 {
     char m[512];
-    _snprintf(m, sizeof m, "NFS3|1|%s|%s|%d|%s|%s", id.c_str(), ip.c_str(), port, ouverte ? "ouvert" : "ferme", B64Enc(nom).c_str());
+    // 8e champ : ip locale, pour les joueurs derriere la meme box (ils ne peuvent pas joindre l'ip publique)
+    _snprintf(m, sizeof m, "NFS3|1|%s|%s|%d|%s|%s|%s", id.c_str(), ip.c_str(), port, ouverte ? "ouvert" : "ferme", B64Enc(nom).c_str(), IpLocale().c_str());
     std::string out;
     return Http(L"ntfy.sh", "/" + UrlEsc(g_cfg.salon), "POST", m, out);
 }
@@ -112,6 +113,8 @@ bool ListerParties(std::vector<Partie>& res)
     res.clear();
     std::string body;
     if (!Http(L"ntfy.sh", "/" + UrlEsc(g_cfg.salon) + "/json?poll=1&since=3m", "GET", "", body)) return false;
+    static std::string maPublique;               // une fois par lancement
+    if (maPublique.empty()) maPublique = IpPublique();
     std::vector<Partie> tout;
     long long maintenant = (long long)time(NULL);
     size_t pos = 0;
@@ -131,6 +134,8 @@ bool ListerParties(std::vector<Partie>& res)
         if (inet_addr(f[3].c_str()) == INADDR_NONE) continue;
         Partie p; p.id = f[2]; p.ip = f[3]; p.port = atoi(f[4].c_str()); p.nom = B64Dec(f[6]); p.heure = t;
         if (p.nom.size() > 32) p.nom.resize(32);
+        // Meme ip publique que nous = meme box : on passe par le reseau local.
+        if (f.size() >= 8 && !maPublique.empty() && p.ip == maPublique && inet_addr(f[7].c_str()) != INADDR_NONE) p.ip = f[7];
         bool ouverte = f[5] == "ouvert";
         bool trouve = false;
         for (auto& q : tout) if (q.id == p.id) { trouve = true; if (q.heure <= t) { q = p; q.port = ouverte ? p.port : -1; } }
@@ -212,8 +217,9 @@ static bool g_hoteInit;
 static DWORD WINAPI HoteThread(LPVOID arg)
 {
     HANDLE stop = (HANDLE)arg;
-    char id[16];
-    sprintf(id, "%08lx%04x", GetTickCount() ^ GetCurrentProcessId(), rand() & 0xFFFF);
+    // Un seul identifiant par lancement du jeu : recreer une partie remplace l'ancienne ligne
+    static char id[16];
+    if (!id[0]) sprintf(id, "%08lx%04x", GetTickCount() ^ GetCurrentProcessId(), rand() & 0xFFFF);
     std::string ipL = IpLocale();
     bool upnp = g_cfg.upnp && UpnpOuvrir(g_cfg.port, ipL);
     Log("Hote : ip locale %s, UPnP %s", ipL.c_str(), upnp ? "OK" : (g_cfg.upnp ? "echec (ouvrir le port a la main)" : "desactive (port deja ouvert)"));

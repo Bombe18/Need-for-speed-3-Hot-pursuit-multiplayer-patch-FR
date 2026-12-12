@@ -137,7 +137,7 @@ static bool OuvrirSessionTcp()
     Sleep(300);
     Entree();
     if (!Attendre(DIALOGUE, DLG_SESSION, 4000)) { Log("Action : la boite Session TCP ne s'ouvre pas"); return false; }
-    Sleep(200);
+    Sleep(700);   // laisser la boite finir de s'afficher, sinon la touche suivante est perdue
     return true;
 }
 
@@ -161,8 +161,14 @@ static DWORD WINAPI ActionThread(LPVOID p)
     case A_REJOINDRE:
         ok = OuvrirSessionTcp();
         if (ok) {
-            Bas(); Entree();                        // Participer
-            ok = Attendre(DIALOGUE, DLG_PARTICIPER, 4000);
+            for (int essai = 0; essai < 3; essai++) {
+                Bas(); Sleep(300); Entree();        // Participer
+                ok = Attendre(DIALOGUE, DLG_PARTICIPER, 3000);
+                if (ok) break;
+                int dlg = Lire(DIALOGUE);
+                Log("Action : Participer rate (dialogue %d), nouvel essai", dlg);
+                if (dlg != DLG_SESSION) break;   // la boite s'est fermee : on n'insiste pas
+            }
             if (ok && d->a == A_REJOINDRE) {
                 EnterCriticalSection(&g_lock); g_choix = d->ip; LeaveCriticalSection(&g_lock);
                 EcrireSaisie(d->ip);
