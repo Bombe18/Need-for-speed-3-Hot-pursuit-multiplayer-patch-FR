@@ -1,0 +1,27 @@
+LIBRARY wsock32
+EXPORTS
+    accept=x_accept @1
+    bind=x_bind @2
+    closesocket=x_closesocket @3
+    connect=x_connect @4
+    getsockname=x_getsockname @6
+    htons=x_htons @9
+    inet_addr=x_inet_addr @10
+    inet_ntoa=x_inet_ntoa @11
+    ioctlsocket=x_ioctlsocket @12
+    listen=x_listen @13
+    ntohs=x_ntohs @15
+    recv=x_recv @16
+    recvfrom=x_recvfrom @17
+    select=x_select @18
+    send=x_send @19
+    sendto=x_sendto @20
+    setsockopt=x_setsockopt @21
+    shutdown=x_shutdown @22
+    socket=x_socket @23
+    gethostbyname=x_gethostbyname @52
+    gethostname=x_gethostname @57
+    WSAGetLastError=x_WSAGetLastError @111
+    WSAStartup=x_WSAStartup @115
+    WSACleanup=x_WSACleanup @116
+    __WSAFDIsSet=x___WSAFDIsSet @151
