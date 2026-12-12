@@ -12,7 +12,7 @@ La version française du jeu est présentée sur Abandonware France : https://ww
 
 ## Installation
 
-1. Télécharge **`Installer NFS3 en ligne.exe`** dans la page [Releases](https://github.com/Bombe18/Need-for-speed-3-Hot-pursuit/releases).
+1. Télécharge **`Installer.NFS3.en.ligne.exe`** dans la page [Releases](https://github.com/Bombe18/Need-for-speed-3-Hot-pursuit/releases).
 2. Lance-le. Il trouve tout seul le dossier du jeu (sinon, « Parcourir... »).
 3. Mets ton pseudo, coche ce que tu veux, clique sur **Installer**.
 
