@@ -17,6 +17,7 @@ struct Reglages {
     int port;
     bool actif;
     bool upnp;     // ouvrir le port sur la box automatiquement
+    bool bonus;    // debloquer les voitures cachees (comme les codes de triche), policiers compris
 };
 extern Reglages g_cfg;
 void ChargerReglages();

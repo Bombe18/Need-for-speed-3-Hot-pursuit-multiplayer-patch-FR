@@ -471,6 +471,46 @@ static LRESULT CALLBACK ClavierLL(int code, WPARAM wp, LPARAM lp)
     return CallNextHookEx(g_hook, code, wp, lp);
 }
 
+// ---------- voitures cachees ----------
+// La fonction 0x439c10 du jeu dit si une voiture bonus est encore verrouillee
+// (El Nino, Mercedes CLK-GTR, Jaguar XJR-15, Diablo SV et El Nino de police), d'apres le
+// masque [0x6fd2a8] que posent les codes de triche. On la modifie en memoire pour qu'elle
+// reponde toujours "deverrouillee" : rien n'est ecrit dans NFS3.EXE ni dans la sauvegarde.
+//   0x439c14  test byte ptr [eax+0x380], 1   ; voiture bonus ?
+//   0x439c1b  jne 0x439c22                   ; 75 05  -> 90 90 : on ne regarde plus le masque
+//   0x439c1d  xor eax, eax / ret             ; 0 = disponible
+static void DebloquerVoitures()
+{
+    unsigned char* p = (unsigned char*)0x439c1b;
+    __try {
+        if (p[-7] != 0xF6 || p[0] != 0x75 || p[1] != 0x05) { Log("Voitures cachees : code inattendu, rien change"); return; }
+        DWORD old;
+        if (VirtualProtect(p, 2, PAGE_EXECUTE_READWRITE, &old)) {
+            p[0] = 0x90; p[1] = 0x90;
+            VirtualProtect(p, 2, old, &old);
+            FlushInstructionCache(GetCurrentProcess(), p, 2);
+            Log("Voitures cachees debloquees (policiers compris)");
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+static int g_debugVoitures = -1;
+static void JournalVoitures()
+{
+    static int fait;
+    if (fait || !g_debugVoitures) return;
+    __try {
+        int n = *(int*)0x5f3cc8;
+        if (n <= 0) return;
+        fait = 1;
+        for (int i = 0; i < 0x32; i++) {
+            unsigned char* p = *(unsigned char**)(0x5f3c00 + 4 * i);
+            if (!p) continue;
+            char nom[48] = {}; memcpy(nom, p, 40); for (char& ch : nom) if (ch && (ch < 32 || ch > 126)) ch = 46;
+            Log("voiture %d serie=%d f380=%x f384=%x f388=%x f3a0=%x nom=%s", i, *(int*)(p + 0x31c), *(int*)(p + 0x380), *(int*)(p + 0x384), *(int*)(p + 0x388), p[0x3a0], nom);
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
 // ---------- liste (fil separe pour ne jamais bloquer) ----------
 static DWORD WINAPI ListeThread(LPVOID)
 {
@@ -499,6 +539,8 @@ static DWORD WINAPI ListeThread(LPVOID)
             LeaveCriticalSection(&g_lock);
             if (g_wnd) InvalidateRect(g_wnd, NULL, FALSE);
         }
+        if (g_debugVoitures < 0) g_debugVoitures = GetPrivateProfileIntA("nfs3online", "debug_voitures", 0, (DossierJeu() + "\\nfs3online.ini").c_str());
+        JournalVoitures();
         Sleep(200);
     }
 }
@@ -614,5 +656,6 @@ void OverlayDemarrer()
     InitializeCriticalSection(&g_lock);
     g_pid = GetCurrentProcessId();
     if (!VersionReconnue()) { Log("Version de NFS3.EXE non reconnue : interface en jeu desactivee"); return; }
+    if (g_cfg.bonus) DebloquerVoitures();   // tout de suite : le jeu construit ses listes de voitures au demarrage
     CreateThread(NULL, 0, OverlayThread, NULL, 0, NULL);
 }
