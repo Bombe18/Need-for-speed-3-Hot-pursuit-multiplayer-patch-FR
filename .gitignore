@@ -1,3 +1,33 @@
-bin/
-*.ini
+# Fichiers du jeu d'origine (propriete d'EA) : jamais dans ce depot
+*.exe
+*.EXE
+*.dll
+*.DLL
+*.viv
+*.VIV
+*.bnk
+*.BNK
+*.qfs
+*.QFS
+*.fsh
+*.FSH
+*.frd
+*.FRD
+*.iso
+*.ISO
+*.dat
+*.DAT
+*.mad
+*.asf
+*.ASF
+*.mus
+*.MUS
+GAMEDATA/
+FEDATA/
 
+# Compilation et journaux
+bin/
+*.obj
+*.lib
+*.exp
+*.log
