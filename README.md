@@ -8,7 +8,7 @@ Mod pour la version PC française de Need for Speed III : Poursuite Infernale (1
 
 Ce dépôt ne contient **aucun fichier du jeu** : chaque joueur utilise sa propre copie de NFS3.
 
-La version française du jeu est présentée sur Abandonware France : https://www.abandonware-france.org/ltf_abandon/ltf_jeu.php?id=2810
+La version française du jeu est présentée sur Abandonware France : [https://www.abandonware-france.org/ltf_abandon/ltf_jeu.php?id=2810](https://www.abandonware-france.org/telechargement/56857/)
 
 ## Installation
 
