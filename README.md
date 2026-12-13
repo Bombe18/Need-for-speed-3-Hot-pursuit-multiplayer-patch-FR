@@ -20,15 +20,13 @@ Ce dépôt ne contient **aucun fichier du jeu** : chaque joueur télécharge sa 
 
 ### 2. Installer
 
-1. Ouvre le `.7z` téléchargé (clic droit > Extraire, ou 7-Zip) : tu obtiens `NFS3FR.ISO`.
-2. Crée un dossier pour le jeu, par exemple `C:\Jeux\NFS3`, et mets-y `NFS3FR.ISO`.
-3. Double-clique sur `NFS3FR.ISO` : Windows l'ouvre comme un CD. **Copie tout son contenu** dans le dossier du jeu.
-4. **Décompresse `NFS3-en-ligne.zip` dans le dossier du jeu**, en remplaçant les fichiers si Windows le demande.
+1. Crée un dossier pour le jeu, par exemple `C:\Jeux\NFS3`, et mets-y **l'image du jeu `NFS3FR.ISO`** (extraite du `.7z` téléchargé).
+2. **Décompresse `NFS3-en-ligne.zip` dans le même dossier.**
+3. Double-clique sur **`Lancer NFS3.bat`**.
 
-C'est tout : au premier lancement, le mod prépare le reste lui-même (fichiers en écriture pour les sauvegardes, voitures de police, graphismes au maximum).
+Au premier lancement, `Lancer NFS3.bat` monte l'ISO et copie le jeu dans le dossier (moins d'une minute), puis lance le jeu. Le mod prépare le reste tout seul (voitures de police, graphismes au maximum). Les fois suivantes, il lance directement le jeu.
 
 Le jeu est déjà installé ? Décompresse simplement le zip dans son dossier (celui qui contient `NFS3.EXE` et `NFS3FR.ISO`).
-
 ### 3. Lancer le jeu
 
 Lance toujours le jeu avec **`Lancer NFS3.bat`** : il monte le CD virtuel `NFS3FR.ISO`, puis lance `NFS3.EXE`. Pour un raccourci : clic droit > Envoyer vers > Bureau.
@@ -92,7 +90,7 @@ Les adresses IP publiques des hôtes sont visibles par quiconque connaît le nom
 - `zip-joueurs/` : **le contenu du zip**, prêt à jouer :
   - `wsock32.dll` : le mod (multijoueur en ligne, contenus cachés, graphismes) ;
   - `ddraw.dll` et `ddraw.ini` : cnc-ddraw (https://github.com/FunkyFr3sh/cnc-ddraw, licence MIT), pour l'image en 1080p ;
-  - `Lancer NFS3.bat` : monte le CD virtuel et lance le jeu ;
+  - `Lancer NFS3.bat` : la première fois, copie le jeu depuis l'ISO ; ensuite monte le CD virtuel et lance le jeu ;
   - `install.win` : les chemins du jeu (normalement écrit par l'installation d'origine) ;
   - `nfs3online.ini` : tes réglages ;
   - `LISEZ-MOI NFS3 en ligne.txt` : ce tutoriel en résumé.
