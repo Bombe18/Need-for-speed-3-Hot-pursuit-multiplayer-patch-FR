@@ -179,7 +179,7 @@ static DWORD WINAPI ActionThread(LPVOID p)
         break;
     }
     if (!ok) {
-        EnterCriticalSection(&g_lock); g_statut = L"Le jeu n'a pas répondu, réessaie."; LeaveCriticalSection(&g_lock);
+        EnterCriticalSection(&g_lock); g_statut = L"Le jeu n'a pas rÃ©pondu, rÃ©essaie."; LeaveCriticalSection(&g_lock);
     }
     Sleep(500);
     g_occupe = false;
@@ -193,7 +193,7 @@ static void Lancer(Action a, const std::string& ip = "")
     if (g_occupe) return;
     g_occupe = true;
     EnterCriticalSection(&g_lock);
-    g_statut = a == A_REJOINDRE ? L"Connexion à la partie..." : a == A_CREER ? L"Création de la partie..." : L"";
+    g_statut = a == A_REJOINDRE ? L"Connexion Ã  la partie..." : a == A_CREER ? L"CrÃ©ation de la partie..." : L"";
     LeaveCriticalSection(&g_lock);
     InvalidateRect(g_wnd, NULL, FALSE);
     Demande* d = new Demande; d->a = a; d->ip = ip;
@@ -270,7 +270,7 @@ static void DessinerListeParticiper(HDC dc, int W, int H, const std::vector<Part
     }
     SelectObject(dc, fp);
     RECT b = { (int)(18 * k), H - (int)(30 * k), W - (int)(18 * k), H - (int)(6 * k) };
-    Texte(dc, ps.empty() ? L"Tape une adresse IP puis Entrée." : L"↑ ↓ choisir une partie     Entrée : rejoindre     Échap : annuler", b, DT_CENTER, GRIS);
+    Texte(dc, ps.empty() ? L"Tape une adresse IP puis EntrÃ©e." : L"â†‘ â†“ choisir une partie     EntrÃ©e : rejoindre     Ã‰chap : annuler", b, DT_CENTER, GRIS);
     DeleteObject(ft); DeleteObject(fi); DeleteObject(fp);
 }
 
@@ -290,9 +290,9 @@ static void DessinerEcran(HDC dc, int W, int H, const std::vector<Partie>& ps, i
     Ligne(dc, (int)(24 * k), (int)(60 * k), W - (int)(24 * k), (int)(60 * k), (int)(3 * k) | 1, RGB(255, 140, 0));
 
     // colonne de gauche : actions
-    const wchar_t* noms[3] = { L"Créer une partie", L"IP directe...", L"Retour" };
-    const wchar_t* aides[3] = { L"Tu héberges : ta partie apparaît chez les autres.",
-                                L"Rejoindre en tapant une adresse IP.", L"Revenir au menu précédent." };
+    const wchar_t* noms[3] = { L"CrÃ©er une partie", L"IP directe...", L"Retour" };
+    const wchar_t* aides[3] = { L"Tu hÃ©berges : ta partie apparaÃ®t chez les autres.",
+                                L"Rejoindre en tapant une adresse IP.", L"Revenir au menu prÃ©cÃ©dent." };
     int bx = (int)(24 * k), bw = (int)(190 * k), bh = (int)(30 * k);
     int ys[3] = { (int)(100 * k), (int)(145 * k), H - (int)(60 * k) };
     SelectObject(dc, fi);
@@ -319,7 +319,7 @@ static void DessinerEcran(HDC dc, int W, int H, const std::vector<Partie>& ps, i
     Texte(dc, L"PARTIES EN LIGNE", th, DT_LEFT, RGB(255, 255, 255));
     SelectObject(dc, fp);
     RECT tc1 = { px + (int)(20 * k), py + (int)(36 * k), px + pw - (int)(140 * k), py + (int)(54 * k) };
-    Texte(dc, L"Hôte", tc1, DT_LEFT, GRIS);
+    Texte(dc, L"HÃ´te", tc1, DT_LEFT, GRIS);
     RECT tc2 = { px + pw - (int)(150 * k), py + (int)(36 * k), px + pw - (int)(20 * k), py + (int)(54 * k) };
     Texte(dc, L"Adresse", tc2, DT_RIGHT, GRIS);
 
@@ -330,7 +330,7 @@ static void DessinerEcran(HDC dc, int W, int H, const std::vector<Partie>& ps, i
     if (n == 0) {
         RECT r = { px + (int)(20 * k), y, px + pw - (int)(20 * k), y + lh * 2 };
         Texte(dc, charg ? L"Recherche des parties..." : err ? L"Liste indisponible (pas d'Internet ?)"
-                        : L"Aucune partie ouverte. Crée la tienne !", r, DT_LEFT, GRIS);
+                        : L"Aucune partie ouverte. CrÃ©e la tienne !", r, DT_LEFT, GRIS);
     } else {
         int debut = (sel >= 0 && sel < n && sel >= maxl) ? sel - maxl + 1 : 0;
         for (int i = debut; i < n && i < debut + maxl; i++) {
@@ -353,11 +353,11 @@ static void DessinerEcran(HDC dc, int W, int H, const std::vector<Partie>& ps, i
     RECT bb = { px, H - (int)(56 * k), px + pw, H - (int)(30 * k) };
     std::wstring aide;
     if (!statut.empty()) aide = statut;
-    else if (sel >= 0 && sel < n) aide = L"Entrée : rejoindre la partie de " + Wide(ps[sel].nom);
+    else if (sel >= 0 && sel < n) aide = L"EntrÃ©e : rejoindre la partie de " + Wide(ps[sel].nom);
     else if (sel >= n && sel < n + 3) aide = aides[sel - n];
     Texte(dc, aide, bb, DT_LEFT, statut.empty() ? GRIS : JAUNE);
     RECT bb2 = { px, H - (int)(30 * k), px + pw, H - (int)(8 * k) };
-    Texte(dc, L"↑ ↓ choisir     Entrée : valider     Échap : retour", bb2, DT_LEFT, GRIS);
+    Texte(dc, L"â†‘ â†“ choisir     EntrÃ©e : valider     Ã‰chap : retour", bb2, DT_LEFT, GRIS);
 
     DeleteObject(ft); DeleteObject(fs); DeleteObject(fi); DeleteObject(fp);
 }
@@ -672,6 +672,7 @@ void OverlayDemarrer()
     g_pid = GetCurrentProcessId();
     if (!VersionReconnue()) { Log("Version de NFS3.EXE non reconnue : interface en jeu desactivee"); return; }
     if (g_cfg.hd) Patch1080p();
+    GraphismesMax();
     if (g_cfg.bonus) { CreerVoituresPolice(); DebloquerVoitures(); }   // tout de suite : le jeu construit ses listes de voitures au demarrage
     CreateThread(NULL, 0, OverlayThread, NULL, 0, NULL);
 }

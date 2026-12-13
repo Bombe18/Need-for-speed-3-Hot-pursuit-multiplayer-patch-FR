@@ -48,6 +48,7 @@ void OverlayDemarrer();
 // contenu.cpp : 1080p en memoire, voitures de police de la circulation
 void Patch1080p();
 void CreerVoituresPolice();
+void GraphismesMax();
 void OverlayMontrer(bool visible);
 bool OverlayVisible();
 // Partie choisie dans la liste (ip vide si aucune)

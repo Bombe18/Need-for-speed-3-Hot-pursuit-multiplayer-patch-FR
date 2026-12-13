@@ -34,20 +34,21 @@ Lance toujours le jeu avec le raccourci du Bureau ou **`Lancer NFS3.bat`** : il 
 
 Ne déplace et ne renomme pas `NFS3FR.ISO` : il doit rester dans le dossier du jeu.
 
-### 4. Régler l'image
+### 4. L'image
+
+Rien à régler : au premier lancement, le mod met les graphismes au maximum (1920 x 1080 en 16/9, détails Maxi, visibilité Infinie, reflets Oui). Tu peux ensuite les changer dans Options > Graphismes, ils sont gardés.
 
 Le jeu s'ouvre en **plein écran fenêtré** (sans bordure). **Alt+Entrée** le passe dans une fenêtre normale, et inversement.
 
-Dans le jeu, Options > Graphismes : **1920 x 1080 x 16**, Format 16/9 **Oui**.
-**Laisse « Reflets » sur Non** : avec Oui, le jeu se ferme au départ de la course.
-
+Si le jeu se ferme au départ d'une course, mets **Reflets** sur Non dans Options > Graphismes.
 ### 5. Tes réglages
 
 `nfs3online.ini` (s'ouvre avec le Bloc-notes) :
 - `pseudo=` : ton nom dans la liste des parties (vide = le pseudo choisi dans le jeu) ;
 - `salon=` : seuls les joueurs du même salon se voient ;
 - `upnp=1` : la DLL ouvre le port 8080 sur ta box toute seule ; mets `0` si tu l'as ouvert à la main ;
-- `voitures_cachees=1`, `hd=1` : voitures et circuit cachés, résolutions larges.
+- `voitures_cachees=1`, `hd=1` : voitures et circuit cachés, résolutions larges ;
+- `graphismes_max=1` : graphismes au maximum au premier lancement (une seule fois).
 
 **En ligne, tous les joueurs doivent avoir le même mod** (même zip), sinon ils ne voient pas les mêmes voitures.
 
@@ -55,9 +56,6 @@ Dans le jeu, Options > Graphismes : **1920 x 1080 x 16**, Format 16/9 **Oui**.
 
 Supprime `wsock32.dll`, `ddraw.dll`, `ddraw.ini`, `nfs3online.ini` et les dossiers `GAMEDATA\CARMODEL\PCVI`, `PMIT`, `PFRD` et `PRRV`.
 
-### Autre méthode : l'installateur .exe
-
-`Installer.NFS3.en.ligne.exe` (dans les Releases) installe le mod dans un jeu déjà installé, avec un bouton Désinstaller. Il ne fournit ni `Lancer NFS3.bat` ni l'installation du jeu : le zip est la méthode conseillée.
 ## Jouer en ligne
 
 Menu Multijoueur : l'écran Connexions est remplacé par « Multijoueur en ligne ».
@@ -80,20 +78,17 @@ Pour jouer seulement entre amis, choisissez tous le même nom de salon (`salon=.
 - Deux joueurs derrière la même box passent par le réseau local.
 - La course elle-même passe directement entre les joueurs, avec le réseau d'origine du jeu.
 - Les voitures cachées : la fonction du jeu qui les verrouille (0x439c10) est modifiée en mémoire au lancement, ainsi que la lecture de « Empire City gagné » (0x44c2af). NFS3.EXE et la sauvegarde ne sont pas modifiés. `voitures_cachees=0` pour revenir au jeu d'origine.
-- Les voitures de police de la circulation (`TRAFFIC\PURSUIT`) n'ont pas de fiche de menu : l'installateur leur donne celle de la Corvette de police, ainsi que sa fiche technique pour qu'elles aient les mêmes performances (nom changé, numéro de série unique 40 à 43, sinon le jeu refuse avec « Duplicate cars »).
+- Les voitures de police de la circulation (`TRAFFIC\PURSUIT`) n'ont pas de fiche de menu : la DLL, au premier lancement, leur donne celle de la Corvette de police, ainsi que sa fiche technique pour qu'elles aient les mêmes performances (nom changé, numéro de série unique 40 à 43, sinon le jeu refuse avec « Duplicate cars »).
 
 Les adresses IP publiques des hôtes sont visibles par quiconque connaît le nom du salon.
 
 ## Compiler
 
-- La DLL, avec Visual Studio 2022 (outils C++ x86) : `dll\build.cmd`. Résultat : `bin\wsock32.dll` (32 bits).
-- L'installateur, avec le compilateur C# de Windows : `installateur\build.ps1`. Il faut d'abord la DLL et le `ddraw.dll` de cnc-ddraw (licence MIT) dans `installateur\ressources\`. Résultat : `bin\Installer NFS3 en ligne.exe`.
+La DLL, avec Visual Studio 2022 (outils C++ x86) : `dll\build.cmd`. Résultat : `bin\wsock32.dll` (32 bits).
+
+Le zip de la release = le contenu de `zip-joueurs/` + `wsock32.dll` + le `ddraw.dll` de cnc-ddraw (https://github.com/FunkyFr3sh/cnc-ddraw, licence MIT).
 
 ## Contenu
 
-- `dll/` : code de la DLL (proxy réseau, annonces, écran en jeu).
-- `zip-joueurs/` : contenu du zip pour les joueurs (INSTALLER.bat qui installe le jeu depuis le téléchargement d'Abandonware France, lanceur, réglages). Le zip ajoute `wsock32.dll` et cnc-ddraw (`ddraw.dll`, `config/ddraw.ini`).
-- `installateur/` : l'installateur (trouve le jeu, installe, désinstalle).
-- `patch-1080p/` : script du patch 1080p.
-- `config/` : réglages d'exemple (`nfs3online.ini`, `ddraw.ini`) et lanceur.
-- `ancien-lanceur/` : première version, un lanceur séparé en C# (remplacé par l'écran en jeu).
+- `dll/` : code de la DLL (réseau, annonces, écran en jeu, voitures et circuit cachés, 1080p et graphismes au maximum).
+- `zip-joueurs/` : le reste du zip (INSTALLER.bat qui installe le jeu depuis le téléchargement d'Abandonware France, lanceur, réglages de cnc-ddraw et du mod, lisez-moi).

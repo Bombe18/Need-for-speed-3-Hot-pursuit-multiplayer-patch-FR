@@ -31,6 +31,94 @@ void Patch1080p()
     Log(ok ? "1080p : resolutions larges debloquees" : "1080p : code inattendu, rien change");
 }
 
+// ---------- graphismes au maximum au premier lancement ----------
+// Les reglages du jeu sont en memoire a 0x6fbb40 (copie de FEDATA\CONFIG\config.dat, 0x20F0 octets,
+// charges au demarrage, enregistres quand on quitte le jeu). On les regle une fois, quand le premier
+// menu s'affiche ; ensuite le joueur peut les changer comme il veut. (ini : graphismes_max=0 pour ne pas le faire)
+static const unsigned CFG = 0x6fbb40;
+enum { RESO_NUM = 0xD4, RESO_LARG = 0xD8, DETAIL_VOIT = 0xDC, REFLETS = 0xE4, VISIBILITE = 0xE8,
+       EFFETS = 0xEC, HORIZON = 0xF0, FORMAT169 = 0x10C };
+
+// Liste des modes d'affichage du jeu : objet rendu par la fonction pointee par [0x9ef980] (convention
+// Watcom : resultat dans eax), nombre a +0x3c, tableau a +0x40 (entrees de 0x28 octets, a partir de 1) :
+// +0 largeur, +4 hauteur, +8 bits, +0x10 drapeaux (bit 0 requis, bit 1 interdit), +0x14 >= 2 requis.
+static int NumeroMode1080()
+{
+    __try {
+        void* f = *(void**)0x9ef980;
+        if (!f) return 0;
+        unsigned char* o;
+        __asm { pushad
+                call f
+                mov o, eax
+                popad }
+        if (!o) return 0;
+        int n = *(int*)(o + 0x3c);
+        unsigned char* t = *(unsigned char**)(o + 0x40);
+        // Le menu ne garde que les modes qui passent ces filtres, dans l'ordre : son numero est leur rang
+        int rang = 0;
+        for (int i = 1; t && i <= n && i < 200; i++) {
+            int* e = (int*)(t + i * 0x28);
+            if (!((e[2] == 15 || e[2] == 16) && (e[4] & 1) && !(e[4] & 2) && e[5] >= 2)) continue;
+            if (e[0] == 1920 && e[1] == 1080) return rang;
+            rang++;
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    return -1;
+}
+
+// Liste du menu Resolution : nombre a [0x559218], entrees de 0x114 octets a 0x661220
+// (+0 numero du mode, +4 largeur, +8 hauteur, +0xC bits). Le reglage RESO_NUM est le rang dans cette liste.
+static int NumeroMenu1080()
+{
+    __try {
+        int n = *(int*)0x559218;
+        for (int i = 0; i < n && i < 100; i++) {
+            int* e = (int*)(0x661220 + i * 0x114);
+            if (e[1] == 1920 && e[2] == 1080) return i;
+        }
+        if (n > 0) return -1;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return -1; }
+    return NumeroMode1080();   // liste du menu pas encore faite : on la deduit de celle des modes
+}
+
+static void ReglerGraphismes(const char* ini)
+{
+    int* c = (int*)CFG;
+    __try {
+        c[DETAIL_VOIT / 4] = 0;   // Maxi
+        c[EFFETS / 4] = 0;        // Maxi
+        c[HORIZON / 4] = 0;       // Maxi
+        c[VISIBILITE / 4] = 0;    // Infinie
+        c[REFLETS / 4] = 1;       // Oui
+        int m = g_cfg.hd ? NumeroMenu1080() : -1;
+        if (m >= 0) { c[RESO_NUM / 4] = m; c[RESO_LARG / 4] = 1920; c[FORMAT169 / 4] = 1; }
+        Log("Graphismes au maximum (details Maxi, visibilite Infinie, reflets Oui)%s (n%d)", m >= 0 ? ", 1920 x 1080 16/9" : ", resolution inchangee (pas de 1920 x 1080 dans la liste)", m);
+        WritePrivateProfileStringA("nfs3online", "graphismes_appliques", "1", ini);
+    } __except (EXCEPTION_EXECUTE_HANDLER) { Log("Graphismes : echec"); }
+}
+
+static DWORD WINAPI GraphismesThread(LPVOID)
+{
+    // Attendre le premier menu : la configuration est chargee
+    for (int i = 0; i < 1200 && *(volatile unsigned*)0x559230 == 0; i++) Sleep(100);
+    Sleep(500);
+    std::string ini = DossierJeu() + "\\nfs3online.ini";
+    ReglerGraphismes(ini.c_str());
+    return 0;
+}
+
+void GraphismesMax()
+{
+    std::string d = DossierJeu(), ini = d + "\\nfs3online.ini";
+    if (!GetPrivateProfileIntA("nfs3online", "graphismes_max", 1, ini.c_str())) return;
+    // Une seule fois, sauf si le jeu n'a encore jamais enregistre ses reglages (premier lancement, ou plantage avant de quitter)
+    bool fait = GetPrivateProfileIntA("nfs3online", "graphismes_appliques", 0, ini.c_str()) != 0;
+    bool config = GetFileAttributesA((d + "\\FEDATA\\CONFIG\\config.dat").c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (fait && config) return;
+    CreateThread(NULL, 0, GraphismesThread, NULL, 0, NULL);
+}
+
 // ---------- archives VIV ("BIGF", nombres en gros-boutiste) ----------
 typedef std::vector<unsigned char> Octets;
 struct Entree { std::string nom; Octets d; };
