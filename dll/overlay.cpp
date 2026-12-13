@@ -492,6 +492,21 @@ static void DebloquerVoitures()
             Log("Voitures cachees debloquees (policiers compris)");
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    // Circuit cache Empire City : au chargement des reglages, le jeu lit "Empire City gagne" ([0x6fd2ac])
+    // en 0x44c2af (mov edi,[0x6fd2ac]) ; on le remplace par mov edi,1 ; nop. La sauvegarde n'est pas modifiee.
+    unsigned char* q = (unsigned char*)0x44c2af;
+    static const unsigned char avant[6] = { 0x8B, 0x3D, 0xAC, 0xD2, 0x6F, 0x00 };
+    static const unsigned char apres[6] = { 0xBF, 0x01, 0x00, 0x00, 0x00, 0x90 };
+    __try {
+        if (memcmp(q, avant, 6) != 0) { Log("Empire City : code inattendu, rien change"); return; }
+        DWORD old;
+        if (VirtualProtect(q, 6, PAGE_EXECUTE_READWRITE, &old)) {
+            memcpy(q, apres, 6);
+            VirtualProtect(q, 6, old, &old);
+            FlushInstructionCache(GetCurrentProcess(), q, 6);
+            Log("Circuit cache Empire City debloque");
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 static int g_debugVoitures = -1;
 static void JournalVoitures()

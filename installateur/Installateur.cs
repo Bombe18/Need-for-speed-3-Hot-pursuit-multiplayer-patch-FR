@@ -78,7 +78,7 @@ class Fenetre : Form
         pseudo.Text = Environment.UserName;
         Controls.Add(pseudo);
 
-        bonus.Text = "Voitures cachées pour tout le monde, policiers compris";
+        bonus.Text = "Voitures et circuit cachés, + 4 voitures de police de la circulation";
         bonus.Location = new Point(20, 222); bonus.AutoSize = true; bonus.Checked = true;
         hd.Text = "Image en 1920 x 1080 (patch du jeu + cnc-ddraw)";
         hd.Location = new Point(20, 250); hd.AutoSize = true; hd.Checked = true;
@@ -190,6 +190,7 @@ class Fenetre : Form
         else { etat.ForeColor = Color.ForestGreen; etat.Text = "✓ Need for Speed III trouvé." + (desinstaller.Enabled ? " NFS3 en ligne est déjà installé." : ""); hd.Enabled = true; }
         string p = LireIni(Path.Combine(d, "nfs3online.ini"), "pseudo");
         if (!string.IsNullOrEmpty(p)) pseudo.Text = p;
+        if (LireIni(Path.Combine(d, "nfs3online.ini"), "upnp") == "0") portOuvert.Checked = true;   // reglage deja choisi
     }
 
     public string InstallerSilencieux() { Verifier(); if (!installer.Enabled) return etat.Text; Installer(); return message.Text; }
@@ -215,6 +216,10 @@ class Fenetre : Form
             EcrireIni(ini, "voitures_cachees", bonus.Checked ? "1" : "0");
             EcrireIni(ini, "upnp", portOuvert.Checked ? "0" : "1");
             EcrireIni(ini, "actif", "1");
+
+            // Les 4 voitures de police de la circulation (codes go17 a go20) deviennent de vraies voitures
+            // choisissables, fabriquees a partir des fichiers du jeu installe (rien d'EA n'est livre ici).
+            if (bonus.Checked) foreach (var v in VoituresPolice.Creer(d)) Noter(ajoutes, "dossier:" + v);
 
             string fin = "";
             if (hd.Checked)
@@ -269,6 +274,11 @@ class Fenetre : Form
             }
             if (ajoutes.Contains("patch:NFS3.EXE") && File.Exists(Path.Combine(sauv, "NFS3.EXE")))
                 File.Copy(Path.Combine(sauv, "NFS3.EXE"), Path.Combine(d, "NFS3.EXE"), true);
+            foreach (var a in ajoutes.Where(x => x.StartsWith("dossier:")))
+            {
+                string rep = Path.Combine(d, a.Substring(8));
+                if (Directory.Exists(rep)) Directory.Delete(rep, true);
+            }
             Directory.Delete(sauv, true);
             foreach (var j in new[] { "nfs3online.log" }) if (File.Exists(Path.Combine(d, j))) File.Delete(Path.Combine(d, j));
             Verifier();
@@ -325,4 +335,129 @@ class Fenetre : Form
     [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern bool WritePrivateProfileString(string s, string k, string v, string f);
     static string LireIni(string f, string k) { var sb = new StringBuilder(256); GetPrivateProfileString("nfs3online", k, "", sb, 256, f); return sb.ToString(); }
     static void EcrireIni(string f, string k, string v) { WritePrivateProfileString("nfs3online", k, v, f); }
+}
+
+// Fabrique des voitures choisissables a partir des voitures de police de la circulation
+// (GAMEDATA\CARMODEL\TRAFFIC\PURSUIT). Il leur manque la fiche du menu (fedata.*), l'image du
+// salon (fedata.fsh), le tableau de bord (dash.qfs) et un son (ocard.bnk) : on les reprend de la
+// Corvette de police (VCOP), en changeant le nom. Chaque voiture recoit un numero de serie libre.
+static class VoituresPolice
+{
+    class Modele { public string Source, Dossier, Id, Marque, Nom; public int Serie; }
+    static readonly Modele[] MODELES = {
+        new Modele { Source = "0000", Dossier = "PCVI", Id = "Pcvi", Marque = "Ford",       Nom = "Crown Victoria", Serie = 40 },
+        new Modele { Source = "0002", Dossier = "PMIT", Id = "Pmit", Marque = "Mitsubishi", Nom = "Eclipse",        Serie = 41 },
+        new Modele { Source = "0003", Dossier = "PFRD", Id = "Pfrd", Marque = "Ford",       Nom = "Taurus",         Serie = 42 },
+        new Modele { Source = "0004", Dossier = "PRRV", Id = "Prrv", Marque = "Land Rover", Nom = "Range Rover",    Serie = 43 },
+    };
+
+    public static List<string> Creer(string jeu)
+    {
+        var faits = new List<string>();
+        string cm = Path.Combine(jeu, "GAMEDATA", "CARMODEL");
+        string vcop = Path.Combine(cm, "VCOP", "CAR.VIV");
+        if (!File.Exists(vcop)) return faits;
+        var modele = LireViv(File.ReadAllBytes(vcop));
+        foreach (var m in MODELES)
+        {
+            string src = Path.Combine(cm, "TRAFFIC", "PURSUIT", m.Source, "CAR.VIV");
+            string rel = Path.Combine("GAMEDATA", "CARMODEL", m.Dossier), rep = Path.Combine(jeu, rel);
+            if (!File.Exists(src)) continue;
+            if (Directory.Exists(rep) && !File.Exists(Path.Combine(rep, "nfs3enligne.txt"))) continue; // dossier d'un autre mod : on n'y touche pas
+            var trafic = LireViv(File.ReadAllBytes(src));
+            var sortie = new List<KeyValuePair<string, byte[]>>();
+            Func<string, byte[]> t = n => trafic.Where(x => x.Key.Equals(n, StringComparison.OrdinalIgnoreCase)).Select(x => x.Value).FirstOrDefault();
+            sortie.Add(new KeyValuePair<string, byte[]>("carp.txt", Serie(t("carp.txt"), m.Serie)));
+            sortie.Add(new KeyValuePair<string, byte[]>("car.fce", t("car.fce")));
+            sortie.Add(new KeyValuePair<string, byte[]>("car00.tga", t("car00.tga")));
+            foreach (var f in modele.Where(x => x.Key.StartsWith("fedata.", StringComparison.OrdinalIgnoreCase)))
+                sortie.Add(new KeyValuePair<string, byte[]>(f.Key, f.Key.EndsWith(".fsh", StringComparison.OrdinalIgnoreCase) ? f.Value : Fiche(f.Value, m)));
+            sortie.Add(new KeyValuePair<string, byte[]>("car.bnk", t("car.bnk")));
+            sortie.Add(new KeyValuePair<string, byte[]>("ocar.bnk", t("ocar.bnk")));
+            sortie.Add(new KeyValuePair<string, byte[]>("ocard.bnk", t("ocar.bnk")));
+            sortie.Add(new KeyValuePair<string, byte[]>("scar.bnk", t("scar.bnk")));
+            var dash = modele.FirstOrDefault(x => x.Key.Equals("dash.qfs", StringComparison.OrdinalIgnoreCase));
+            if (dash.Value != null) sortie.Add(dash);
+            if (sortie.Any(x => x.Value == null)) continue;
+            Directory.CreateDirectory(rep);
+            File.WriteAllBytes(Path.Combine(rep, "CAR.VIV"), EcrireViv(sortie));
+            File.WriteAllText(Path.Combine(rep, "nfs3enligne.txt"), "Voiture creee par l'installateur NFS3 en ligne (Desinstaller la retire).");
+            faits.Add(rel);
+        }
+        return faits;
+    }
+
+    // carp.txt : la 2e ligne est le numero de serie
+    static byte[] Serie(byte[] carp, int serie)
+    {
+        if (carp == null) return null;
+        string s = Encoding.GetEncoding(1252).GetString(carp);
+        int a = s.IndexOf('\n'), b = a < 0 ? -1 : s.IndexOf('\n', a + 1);
+        if (b < 0) return carp;
+        string fin = s[b - 1] == '\r' ? "\r" : "";
+        return Encoding.GetEncoding(1252).GetBytes(s.Substring(0, a + 1) + serie + fin + s.Substring(b));
+    }
+
+    // fedata : 0x2F octets d'en-tete (identifiant, drapeaux dont "police"), puis la table des textes
+    // (marque, modele, nom complet, ...). On garde tout sauf l'identifiant et les 3 premiers textes.
+    static byte[] Fiche(byte[] fe, Modele m)
+    {
+        const int TABLE = 0x2F;
+        int debut = BitConverter.ToInt32(fe, TABLE), n = (debut - TABLE) / 4;
+        var textes = new List<byte[]>();
+        for (int i = 0; i < n; i++)
+        {
+            int o = BitConverter.ToInt32(fe, TABLE + 4 * i), e = o;
+            while (e < fe.Length && fe[e] != 0) e++;
+            textes.Add(fe.Skip(o).Take(e - o).ToArray());
+        }
+        var w = Encoding.GetEncoding(1252);
+        textes[0] = w.GetBytes(m.Marque);
+        textes[1] = w.GetBytes(m.Nom);
+        textes[2] = w.GetBytes(m.Nom + " Police");
+        if (n > 10) textes[10] = w.GetBytes(m.Marque);
+        var r = new MemoryStream();
+        var tete = (byte[])fe.Take(TABLE).ToArray().Clone();
+        Encoding.ASCII.GetBytes(m.Id).CopyTo(tete, 0);
+        for (int i = 0x18; i < 0x28; i++) tete[i] = 0;            // 16 octets compares par le jeu : doivent etre uniques
+        BitConverter.GetBytes(m.Serie).CopyTo(tete, 0x18);        // = numero de serie (comme dans carp.txt)
+        r.Write(tete, 0, TABLE);
+        int pos = debut;
+        foreach (var x in textes) { r.Write(BitConverter.GetBytes(pos), 0, 4); pos += x.Length + 1; }
+        foreach (var x in textes) { r.Write(x, 0, x.Length); r.WriteByte(0); }
+        return r.ToArray();
+    }
+
+    // Archives VIV ("BIGF") : nombres en gros-boutiste, donnees alignees sur 4 octets
+    static int Be(byte[] b, int o) { return (b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]; }
+    static void Be(Stream s, int v) { s.WriteByte((byte)(v >> 24)); s.WriteByte((byte)(v >> 16)); s.WriteByte((byte)(v >> 8)); s.WriteByte((byte)v); }
+
+    public static List<KeyValuePair<string, byte[]>> LireViv(byte[] b)
+    {
+        var l = new List<KeyValuePair<string, byte[]>>();
+        int n = Be(b, 8), o = 16;
+        for (int i = 0; i < n; i++)
+        {
+            int off = Be(b, o), taille = Be(b, o + 4); o += 8;
+            int e = Array.IndexOf(b, (byte)0, o);
+            string nom = Encoding.ASCII.GetString(b, o, e - o); o = e + 1;
+            var d = new byte[taille]; Buffer.BlockCopy(b, off, d, 0, taille);
+            l.Add(new KeyValuePair<string, byte[]>(nom, d));
+        }
+        return l;
+    }
+
+    public static byte[] EcrireViv(List<KeyValuePair<string, byte[]>> l)
+    {
+        int tete = 16 + l.Sum(x => 8 + x.Key.Length + 1);
+        tete = (tete + 3) & ~3;
+        var offs = new List<int>(); int pos = tete;
+        foreach (var x in l) { offs.Add(pos); pos = (pos + x.Value.Length + 3) & ~3; }
+        int total = offs.Last() + l.Last().Value.Length;
+        var s = new MemoryStream();
+        s.Write(Encoding.ASCII.GetBytes("BIGF"), 0, 4); Be(s, total); Be(s, l.Count); Be(s, tete);
+        for (int i = 0; i < l.Count; i++) { Be(s, offs[i]); Be(s, l[i].Value.Length); var nb = Encoding.ASCII.GetBytes(l[i].Key); s.Write(nb, 0, nb.Length); s.WriteByte(0); }
+        for (int i = 0; i < l.Count; i++) { while (s.Length < offs[i]) s.WriteByte(0); s.Write(l[i].Value, 0, l[i].Value.Length); }
+        return s.ToArray();
+    }
 }

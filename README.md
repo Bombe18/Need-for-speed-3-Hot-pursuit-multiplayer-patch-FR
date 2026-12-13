@@ -17,7 +17,7 @@ La version française du jeu est présentée sur Abandonware France : https://ww
 3. Mets ton pseudo, coche ce que tu veux, clique sur **Installer**.
 
 Options :
-- **Voitures cachées** pour tout le monde, policiers compris.
+- **Voitures et circuit cachés** pour tout le monde, policiers compris : El Niño, Mercedes CLK-GTR, Jaguar XJR-15, Diablo et El Niño de police, le circuit Empire City, et les 4 voitures de police de la circulation (codes go17 à go20 : Crown Victoria, Eclipse, Taurus, Range Rover). Ces 4 voitures sont fabriquées par l'installateur à partir des fichiers de ton jeu, dans `GAMEDATA\CARMODEL\PCVI`, `PMIT`, `PFRD` et `PRRV`. **En ligne, tous les joueurs doivent avoir la même installation** pour voir les mêmes voitures.
 - **Image en 1920 x 1080** : petit patch de NFS3.EXE (10 octets) et cnc-ddraw. Ensuite, dans le jeu, Options > Graphismes : 1920 x 1080 x 16, Format 16/9 Oui. **Laisse « Reflets » sur Non** : avec Oui, le jeu se ferme au départ de la course.
 - **Port déjà ouvert** : à cocher si tu as redirigé le port TCP 8080 vers ton PC sur ta box. Sinon, l'installateur laisse la DLL l'ouvrir toute seule (UPnP).
 
@@ -49,7 +49,8 @@ Pour jouer seulement entre amis, choisissez tous le même nom de salon (`salon=.
 - L'écran « Multijoueur en ligne » est dessiné par-dessus le jeu. Il pilote les menus d'origine (Réseau TCP > Créer / Participer) à la place du joueur.
 - Deux joueurs derrière la même box passent par le réseau local.
 - La course elle-même passe directement entre les joueurs, avec le réseau d'origine du jeu.
-- Les voitures cachées : la fonction du jeu qui les verrouille (0x439c10) est modifiée en mémoire au lancement. NFS3.EXE et la sauvegarde ne sont pas modifiés. `voitures_cachees=0` pour revenir au jeu d'origine.
+- Les voitures cachées : la fonction du jeu qui les verrouille (0x439c10) est modifiée en mémoire au lancement, ainsi que la lecture de « Empire City gagné » (0x44c2af). NFS3.EXE et la sauvegarde ne sont pas modifiés. `voitures_cachees=0` pour revenir au jeu d'origine.
+- Les voitures de police de la circulation (`TRAFFIC\PURSUIT`) n'ont pas de fiche de menu : l'installateur leur donne celle de la Corvette de police (nom changé, numéro de série unique 40 à 43, sinon le jeu refuse avec « Duplicate cars »).
 
 Les adresses IP publiques des hôtes sont visibles par quiconque connaît le nom du salon.
 
