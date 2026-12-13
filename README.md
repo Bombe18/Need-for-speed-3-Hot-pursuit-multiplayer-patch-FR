@@ -37,7 +37,7 @@ Ne déplace et ne renomme pas `NFS3FR.ISO` : il doit rester dans le dossier du j
 
 ### 4. L'image
 
-Rien à régler : au premier lancement, le mod met les graphismes au maximum (1920 x 1080 en 16/9, détails Maxi, visibilité Infinie, reflets Oui). Tu peux ensuite les changer dans Options > Graphismes, ils sont gardés.
+Rien à régler : au premier lancement, le mod met les graphismes au maximum (1920 x 1080 en 16/9, détails Maxi, visibilité Lointaine, reflets Oui). Tu peux ensuite les changer dans Options > Graphismes, ils sont gardés.
 
 Le jeu s'ouvre en **plein écran fenêtré** (sans bordure). **Alt+Entrée** le passe dans une fenêtre normale, et inversement.
 

@@ -114,11 +114,11 @@ static void ReglerGraphismes(const char* ini)
         c[DETAIL_VOIT / 4] = 0;   // Maxi
         c[EFFETS / 4] = 0;        // Maxi
         c[HORIZON / 4] = 0;       // Maxi
-        c[VISIBILITE / 4] = 0;    // Infinie
+        c[VISIBILITE / 4] = 1;    // Lointaine (Infinie fait fermer le jeu sur certains circuits)
         c[REFLETS / 4] = 1;       // Oui
         int m = g_cfg.hd ? NumeroMenu1080() : -1;
         if (m >= 0) { c[RESO_NUM / 4] = m; c[RESO_LARG / 4] = 1920; c[FORMAT169 / 4] = 1; }
-        Log("Graphismes au maximum (details Maxi, visibilite Infinie, reflets Oui)%s (n%d)", m >= 0 ? ", 1920 x 1080 16/9" : ", resolution inchangee (pas de 1920 x 1080 dans la liste)", m);
+        Log("Graphismes au maximum (details Maxi, visibilite Lointaine, reflets Oui)%s (n%d)", m >= 0 ? ", 1920 x 1080 16/9" : ", resolution inchangee (pas de 1920 x 1080 dans la liste)", m);
         WritePrivateProfileStringA("nfs3online", "graphismes_appliques", "1", ini);
     } __except (EXCEPTION_EXECUTE_HANDLER) { Log("Graphismes : echec"); }
 }
