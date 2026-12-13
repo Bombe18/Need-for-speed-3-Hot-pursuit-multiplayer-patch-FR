@@ -50,7 +50,7 @@ Pour jouer seulement entre amis, choisissez tous le même nom de salon (`salon=.
 - Deux joueurs derrière la même box passent par le réseau local.
 - La course elle-même passe directement entre les joueurs, avec le réseau d'origine du jeu.
 - Les voitures cachées : la fonction du jeu qui les verrouille (0x439c10) est modifiée en mémoire au lancement, ainsi que la lecture de « Empire City gagné » (0x44c2af). NFS3.EXE et la sauvegarde ne sont pas modifiés. `voitures_cachees=0` pour revenir au jeu d'origine.
-- Les voitures de police de la circulation (`TRAFFIC\PURSUIT`) n'ont pas de fiche de menu : l'installateur leur donne celle de la Corvette de police (nom changé, numéro de série unique 40 à 43, sinon le jeu refuse avec « Duplicate cars »).
+- Les voitures de police de la circulation (`TRAFFIC\PURSUIT`) n'ont pas de fiche de menu : l'installateur leur donne celle de la Corvette de police, ainsi que sa fiche technique pour qu'elles aient les mêmes performances (nom changé, numéro de série unique 40 à 43, sinon le jeu refuse avec « Duplicate cars »).
 
 Les adresses IP publiques des hôtes sont visibles par quiconque connaît le nom du salon.
 

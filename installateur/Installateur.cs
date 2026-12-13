@@ -367,7 +367,10 @@ static class VoituresPolice
             var trafic = LireViv(File.ReadAllBytes(src));
             var sortie = new List<KeyValuePair<string, byte[]>>();
             Func<string, byte[]> t = n => trafic.Where(x => x.Key.Equals(n, StringComparison.OrdinalIgnoreCase)).Select(x => x.Value).FirstOrDefault();
-            sortie.Add(new KeyValuePair<string, byte[]>("carp.txt", Serie(t("carp.txt"), m.Serie)));
+            // Fiche technique (moteur, vitesse, tenue de route) : celle de la Corvette de police. Celles de la
+            // circulation sont bien plus lentes (58 a 83 m/s, peu d'adherence) : elles seraient injouables face aux autres.
+            var carpVcop = modele.First(x => x.Key.Equals("carp.txt", StringComparison.OrdinalIgnoreCase)).Value;
+            sortie.Add(new KeyValuePair<string, byte[]>("carp.txt", Serie(carpVcop, m.Serie)));
             sortie.Add(new KeyValuePair<string, byte[]>("car.fce", t("car.fce")));
             sortie.Add(new KeyValuePair<string, byte[]>("car00.tga", t("car00.tga")));
             foreach (var f in modele.Where(x => x.Key.StartsWith("fedata.", StringComparison.OrdinalIgnoreCase)))
