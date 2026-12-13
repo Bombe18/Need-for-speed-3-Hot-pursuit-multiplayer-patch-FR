@@ -1,0 +1,34 @@
+﻿NFS3 EN LIGNE - Need for Speed III : Poursuite Infernale
+=========================================================
+
+INSTALLATION (le jeu + le mode en ligne, en un double-clic)
+1. Telecharge le jeu sur Abandonware France (version francaise) :
+   https://www.abandonware-france.org/ltf_abandon/ltf_jeu.php?id=2810
+   Tu obtiens un fichier .7z (qui contient l'image du CD, NFS3FR.ISO).
+2. Cree un dossier pour le jeu, par exemple C:\Jeux\NFS3, et mets-y :
+   - le fichier .7z telecharge (ou NFS3FR.ISO),
+   - tout le contenu de ce zip.
+3. Double-clique sur INSTALLER.bat. En 1 a 2 minutes, il sort le jeu du CD, le configure
+   et cree le raccourci « Need for Speed III » sur le Bureau.
+4. Lance le jeu avec ce raccourci (ou « Lancer NFS3.bat ») : il monte le CD virtuel,
+   sans lequel le jeu refuse de demarrer.
+
+Deja installe ? Copie simplement le contenu de ce zip dans le dossier du jeu
+(celui qui contient NFS3.EXE et NFS3FR.ISO) et lance « Lancer NFS3.bat ».
+
+Au premier lancement, le jeu se prepare tout seul :
+- multijoueur en ligne : menu Multijoueur, liste des parties, Creer, IP directe ;
+- voitures cachees pour tous (policiers compris), circuit Empire City,
+  et 4 voitures de police de la circulation (Crown Victoria, Eclipse, Taurus, Range Rover) ;
+- 1920 x 1080 : dans Options > Graphismes, choisis 1920 x 1080 x 16, Format 16/9 Oui,
+  et laisse "Reflets" sur Non (sinon le jeu se ferme au depart de la course).
+
+Ton pseudo et les reglages sont dans nfs3online.ini (bloc-notes).
+Pour heberger une partie, le port TCP 8080 doit etre ouvert vers ton PC sur ta box.
+
+DESINSTALLER
+Supprime wsock32.dll (et ddraw.dll, ddraw.ini, nfs3online.ini). Les voitures ajoutees
+sont dans GAMEDATA\CARMODEL\PCVI, PMIT, PFRD et PRRV : supprime ces 4 dossiers.
+
+ddraw.dll = cnc-ddraw (https://github.com/FunkyFr3sh/cnc-ddraw, licence MIT).
+Code source : https://github.com/Bombe18/Need-for-speed-3-Hot-pursuit

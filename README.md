@@ -66,6 +66,7 @@ Les adresses IP publiques des hôtes sont visibles par quiconque connaît le nom
 ## Contenu
 
 - `dll/` : code de la DLL (proxy réseau, annonces, écran en jeu).
+- `zip-joueurs/` : contenu du zip pour les joueurs (INSTALLER.bat qui installe le jeu depuis le téléchargement d'Abandonware France, lanceur, réglages). Le zip ajoute `wsock32.dll` et cnc-ddraw (`ddraw.dll`, `config/ddraw.ini`).
 - `installateur/` : l'installateur (trouve le jeu, installe, désinstalle).
 - `patch-1080p/` : script du patch 1080p.
 - `config/` : réglages d'exemple (`nfs3online.ini`, `ddraw.ini`) et lanceur.
