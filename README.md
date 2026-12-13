@@ -3,35 +3,59 @@
 Mod pour la version PC française de Need for Speed III : Poursuite Infernale (1998).
 
 - **Multijoueur en ligne sans serveur** : celui qui crée la partie l'héberge, les autres la voient dans une liste dans le jeu et la rejoignent en un clic.
-- **Voitures cachées débloquées** pour tout le monde, policiers compris (El Niño, Mercedes CLK-GTR, Jaguar XJR-15, Diablo SV et El Niño de police), sans code de triche.
-- **Vrai 1920 x 1080** grâce à un petit patch de NFS3.EXE et à cnc-ddraw.
+- **Voitures et circuit cachés pour tout le monde**, policiers compris, sans code de triche : El Niño, Mercedes CLK-GTR, Jaguar XJR-15, Diablo SV et El Niño de police, le circuit Empire City, et les 4 voitures de police de la circulation (Crown Victoria, Eclipse, Taurus, Range Rover), avec les performances de la Corvette de police.
+- **Vrai 1920 x 1080** avec cnc-ddraw.
 
-Ce dépôt ne contient **aucun fichier du jeu** : chaque joueur utilise sa propre copie de NFS3.
+Ce dépôt ne contient **aucun fichier du jeu** : chaque joueur télécharge sa propre copie de NFS3.
 
-La version française du jeu est présentée sur Abandonware France : [https://www.abandonware-france.org/ltf_abandon/ltf_jeu.php?id=2810](https://www.abandonware-france.org/telechargement/56857/)
+## Tutoriel : installer et jouer
 
-## Installation
+### 1. Télécharger
 
-**Le plus simple** : télécharge `NFS3-en-ligne.zip` dans la page [Releases](https://github.com/Bombe18/Need-for-speed-3-Hot-pursuit/releases) et copie tout son contenu dans le dossier du jeu (celui qui contient NFS3.EXE). Au premier lancement, la DLL fait le reste elle-même : 1080p en mémoire (NFS3.EXE n'est pas modifié), voitures cachées, Empire City, et fabrication des 4 voitures de police de la circulation.
+- **Le jeu** (version française) sur Abandonware France : [télécharger](https://www.abandonware-france.org/telechargement/56857/) (fiche du jeu : https://www.abandonware-france.org/ltf_abandon/ltf_jeu.php?id=2810)
+  Tu obtiens un fichier `.7z`, qui contient l'image du CD (`NFS3FR.ISO`).
+- **Le mod** : `NFS3-en-ligne.zip` dans la page [Releases](https://github.com/Bombe18/Need-for-speed-3-Hot-pursuit/releases).
 
-Sinon, l'installateur :
+### 2. Installer
 
-1. Télécharge **`Installer.NFS3.en.ligne.exe`** dans la page [Releases](https://github.com/Bombe18/Need-for-speed-3-Hot-pursuit/releases).
-2. Lance-le. Il trouve tout seul le dossier du jeu (sinon, « Parcourir... »).
-3. Mets ton pseudo, coche ce que tu veux, clique sur **Installer**.
+1. Crée un dossier pour le jeu, par exemple `C:\Jeux\NFS3`.
+2. Mets-y le fichier `.7z` du jeu (ou `NFS3FR.ISO`) **et tout le contenu de `NFS3-en-ligne.zip`**.
+3. Double-clique sur **`INSTALLER.bat`**.
 
-Options :
-- **Voitures et circuit cachés** pour tout le monde, policiers compris : El Niño, Mercedes CLK-GTR, Jaguar XJR-15, Diablo et El Niño de police, le circuit Empire City, et les 4 voitures de police de la circulation (codes go17 à go20 : Crown Victoria, Eclipse, Taurus, Range Rover). Ces 4 voitures sont fabriquées par l'installateur à partir des fichiers de ton jeu, dans `GAMEDATA\CARMODEL\PCVI`, `PMIT`, `PFRD` et `PRRV`. **En ligne, tous les joueurs doivent avoir la même installation** pour voir les mêmes voitures.
-- **Image en 1920 x 1080** : petit patch de NFS3.EXE (10 octets) et cnc-ddraw. Ensuite, dans le jeu, Options > Graphismes : 1920 x 1080 x 16, Format 16/9 Oui. **Laisse « Reflets » sur Non** : avec Oui, le jeu se ferme au départ de la course.
-- **Port déjà ouvert** : à cocher si tu as redirigé le port TCP 8080 vers ton PC sur ta box. Sinon, l'installateur laisse la DLL l'ouvrir toute seule (UPnP).
+En 1 à 2 minutes, il sort le jeu de l'image du CD, le configure (`install.win`, fichiers en écriture pour les sauvegardes) et crée le raccourci **« Need for Speed III »** sur le Bureau.
 
-Tout ce que l'installateur remplace est gardé dans `_sauvegarde_nfs3enligne`, dans le dossier du jeu. **Désinstaller** remet le jeu exactement comme avant.
+Le jeu est déjà installé ? Copie simplement le contenu du zip dans son dossier (celui qui contient `NFS3.EXE` et `NFS3FR.ISO`), en remplaçant les fichiers.
 
-Le jeu doit avoir son CD (ou l'image `NFS3FR.ISO` montée) pour démarrer. `config/Lancer NFS3.bat` monte l'image puis lance le jeu.
+### 3. Lancer le jeu
 
-### Installation à la main
+Lance toujours le jeu avec le raccourci du Bureau ou **`Lancer NFS3.bat`** : il monte le CD virtuel `NFS3FR.ISO`, puis lance `NFS3.EXE`.
 
-Copier `wsock32.dll` et `config/nfs3online.ini` dans le dossier du jeu. Pour le 1080p : `patch-1080p/patch-1080p.ps1`, puis `ddraw.dll` de cnc-ddraw (https://github.com/FunkyFr3sh/cnc-ddraw) avec `config/ddraw.ini`.
+> ⚠️ **Ne démonte PAS l'ISO** (ne fais pas « Éjecter » sur le lecteur du CD virtuel), ni avant ni pendant la partie. Le jeu a besoin de son CD tout le temps : sans lui, il refuse de démarrer ou se ferme en pleine course. Laisse-le monté, il ne gêne pas. Il disparaît tout seul au redémarrage du PC, et `Lancer NFS3.bat` le remonte la fois suivante.
+
+Ne déplace et ne renomme pas `NFS3FR.ISO` : il doit rester dans le dossier du jeu.
+
+### 4. Régler l'image
+
+Dans le jeu, Options > Graphismes : **1920 x 1080 x 16**, Format 16/9 **Oui**.
+**Laisse « Reflets » sur Non** : avec Oui, le jeu se ferme au départ de la course.
+
+### 5. Tes réglages
+
+`nfs3online.ini` (s'ouvre avec le Bloc-notes) :
+- `pseudo=` : ton nom dans la liste des parties (vide = le pseudo choisi dans le jeu) ;
+- `salon=` : seuls les joueurs du même salon se voient ;
+- `upnp=1` : la DLL ouvre le port 8080 sur ta box toute seule ; mets `0` si tu l'as ouvert à la main ;
+- `voitures_cachees=1`, `hd=1` : voitures et circuit cachés, résolutions larges.
+
+**En ligne, tous les joueurs doivent avoir le même mod** (même zip), sinon ils ne voient pas les mêmes voitures.
+
+### Désinstaller le mod
+
+Supprime `wsock32.dll`, `ddraw.dll`, `ddraw.ini`, `nfs3online.ini` et les dossiers `GAMEDATA\CARMODEL\PCVI`, `PMIT`, `PFRD` et `PRRV`.
+
+### Autre méthode : l'installateur .exe
+
+`Installer.NFS3.en.ligne.exe` (dans les Releases) installe le mod dans un jeu déjà installé, avec un bouton Désinstaller. Il ne fournit ni `Lancer NFS3.bat` ni l'installation du jeu : le zip est la méthode conseillée.
 ## Jouer en ligne
 
 Menu Multijoueur : l'écran Connexions est remplacé par « Multijoueur en ligne ».

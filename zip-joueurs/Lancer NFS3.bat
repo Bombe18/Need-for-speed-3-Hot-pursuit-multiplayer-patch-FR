@@ -13,4 +13,5 @@ if exist "%~dp0NFS3FR.ISO" (
   echo Pas de NFS3FR.ISO dans le dossier : le jeu demande son CD, mets-le dans le lecteur.
   timeout /t 3 /nobreak >nul
 )
+echo Le CD virtuel reste monte : ne l'ejecte pas pendant que tu joues.
 start "" "%~dp0NFS3.EXE"
