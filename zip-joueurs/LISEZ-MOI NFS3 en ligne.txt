@@ -1,24 +1,23 @@
 ﻿NFS3 EN LIGNE - Need for Speed III : Poursuite Infernale
 =========================================================
 
-INSTALLATION (le jeu + le mode en ligne, en un double-clic)
+INSTALLATION
 1. Telecharge le jeu sur Abandonware France (version francaise) :
    https://www.abandonware-france.org/telechargement/56857/
-   Tu obtiens un fichier .7z (qui contient l'image du CD, NFS3FR.ISO).
-2. Cree un dossier pour le jeu, par exemple C:\Jeux\NFS3, et mets-y :
-   - le fichier .7z telecharge (ou NFS3FR.ISO),
-   - tout le contenu de ce zip.
-3. Double-clique sur INSTALLER.bat. En 1 a 2 minutes, il sort le jeu du CD, le configure
-   et cree le raccourci « Need for Speed III » sur le Bureau.
-4. Lance le jeu avec ce raccourci (ou « Lancer NFS3.bat ») : il monte le CD virtuel,
-   sans lequel le jeu refuse de demarrer.
+   Ouvre le fichier .7z telecharge (clic droit > Extraire, ou 7-Zip) : tu obtiens NFS3FR.ISO.
+2. Cree un dossier pour le jeu, par exemple C:\Jeux\NFS3, et mets-y NFS3FR.ISO.
+3. Double-clique sur NFS3FR.ISO : Windows l'ouvre comme un CD. Copie TOUT son contenu
+   dans le dossier du jeu.
+4. Decompresse ce zip dans le dossier du jeu (remplace les fichiers si Windows le demande).
+5. Lance le jeu avec « Lancer NFS3.bat » : il monte le CD virtuel, sans lequel le jeu
+   refuse de demarrer. (Clic droit > Envoyer vers > Bureau pour avoir un raccourci.)
 
 !!! NE DEMONTE PAS L'ISO !!!
 Ne fais jamais « Ejecter » sur le lecteur du CD virtuel NFS3FR.ISO, ni avant ni pendant la partie :
 le jeu a besoin de son CD tout le temps (sinon il refuse de demarrer ou se ferme en pleine course).
 Laisse-le monte. Ne deplace pas et ne renomme pas NFS3FR.ISO : il doit rester dans le dossier du jeu.
 
-Deja installe ? Copie simplement le contenu de ce zip dans le dossier du jeu
+Deja installe ? Decompresse simplement ce zip dans le dossier du jeu
 (celui qui contient NFS3.EXE et NFS3FR.ISO) et lance « Lancer NFS3.bat ».
 
 Au premier lancement, le jeu se prepare tout seul :

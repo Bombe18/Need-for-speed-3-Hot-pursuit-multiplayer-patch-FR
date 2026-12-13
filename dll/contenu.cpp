@@ -31,6 +31,31 @@ void Patch1080p()
     Log(ok ? "1080p : resolutions larges debloquees" : "1080p : code inattendu, rien change");
 }
 
+// ---------- fichiers copies depuis le CD : enlever la lecture seule ----------
+// Sinon le jeu ne peut pas enregistrer ses reglages, ses records et ses sauvegardes.
+static int EnleverLectureSeule(const std::string& dossier)
+{
+    int n = 0;
+    WIN32_FIND_DATAA f;
+    HANDLE h = FindFirstFileA((dossier + "\\*").c_str(), &f);
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    do {
+        if (!strcmp(f.cFileName, ".") || !strcmp(f.cFileName, "..")) continue;
+        std::string p = dossier + "\\" + f.cFileName;
+        if (f.dwFileAttributes & FILE_ATTRIBUTE_READONLY) { SetFileAttributesA(p.c_str(), f.dwFileAttributes & ~FILE_ATTRIBUTE_READONLY); n++; }
+        if (f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) n += EnleverLectureSeule(p);
+    } while (FindNextFileA(h, &f));
+    FindClose(h);
+    return n;
+}
+
+void PreparerDossierJeu()
+{
+    std::string d = DossierJeu();
+    int n = EnleverLectureSeule(d + "\\FEDATA") + EnleverLectureSeule(d + "\\GAMEDATA");
+    if (n) Log("Lecture seule enlevee sur %d fichiers copies du CD", n);
+}
+
 // ---------- graphismes au maximum au premier lancement ----------
 // Les reglages du jeu sont en memoire a 0x6fbb40 (copie de FEDATA\CONFIG\config.dat, 0x20F0 octets,
 // charges au demarrage, enregistres quand on quitte le jeu). On les regle une fois, quand le premier

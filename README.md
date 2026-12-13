@@ -18,17 +18,17 @@ Ce dépôt ne contient **aucun fichier du jeu** : chaque joueur télécharge sa 
 
 ### 2. Installer
 
-1. Crée un dossier pour le jeu, par exemple `C:\Jeux\NFS3`.
-2. Mets-y le fichier `.7z` du jeu (ou `NFS3FR.ISO`) **et tout le contenu de `NFS3-en-ligne.zip`**.
-3. Double-clique sur **`INSTALLER.bat`**.
+1. Ouvre le `.7z` téléchargé (clic droit > Extraire, ou 7-Zip) : tu obtiens `NFS3FR.ISO`.
+2. Crée un dossier pour le jeu, par exemple `C:\Jeux\NFS3`, et mets-y `NFS3FR.ISO`.
+3. Double-clique sur `NFS3FR.ISO` : Windows l'ouvre comme un CD. **Copie tout son contenu** dans le dossier du jeu.
+4. **Décompresse `NFS3-en-ligne.zip` dans le dossier du jeu**, en remplaçant les fichiers si Windows le demande.
 
-En 1 à 2 minutes, il sort le jeu de l'image du CD, le configure (`install.win`, fichiers en écriture pour les sauvegardes) et crée le raccourci **« Need for Speed III »** sur le Bureau.
+C'est tout : au premier lancement, le mod prépare le reste lui-même (fichiers en écriture pour les sauvegardes, voitures de police, graphismes au maximum).
 
-Le jeu est déjà installé ? Copie simplement le contenu du zip dans son dossier (celui qui contient `NFS3.EXE` et `NFS3FR.ISO`), en remplaçant les fichiers.
-
+Le jeu est déjà installé ? Décompresse simplement le zip dans son dossier (celui qui contient `NFS3.EXE` et `NFS3FR.ISO`).
 ### 3. Lancer le jeu
 
-Lance toujours le jeu avec le raccourci du Bureau ou **`Lancer NFS3.bat`** : il monte le CD virtuel `NFS3FR.ISO`, puis lance `NFS3.EXE`.
+Lance toujours le jeu avec **`Lancer NFS3.bat`** : il monte le CD virtuel `NFS3FR.ISO`, puis lance `NFS3.EXE`. Pour un raccourci : clic droit > Envoyer vers > Bureau.
 
 > ⚠️ **Ne démonte PAS l'ISO** (ne fais pas « Éjecter » sur le lecteur du CD virtuel), ni avant ni pendant la partie. Le jeu a besoin de son CD tout le temps : sans lui, il refuse de démarrer ou se ferme en pleine course. Laisse-le monté, il ne gêne pas. Il disparaît tout seul au redémarrage du PC, et `Lancer NFS3.bat` le remonte la fois suivante.
 
@@ -91,4 +91,4 @@ Le zip de la release = le contenu de `zip-joueurs/` + `wsock32.dll` + le `ddraw.
 ## Contenu
 
 - `dll/` : code de la DLL (réseau, annonces, écran en jeu, voitures et circuit cachés, 1080p et graphismes au maximum).
-- `zip-joueurs/` : le reste du zip (INSTALLER.bat qui installe le jeu depuis le téléchargement d'Abandonware France, lanceur, réglages de cnc-ddraw et du mod, lisez-moi).
+- `zip-joueurs/` : le reste du zip (lanceur, `install.win` avec les chemins du jeu, réglages de cnc-ddraw et du mod, lisez-moi).
