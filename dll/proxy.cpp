@@ -99,7 +99,7 @@ static void ChargerVraie()
 
 // Fonctions simplement transmises
 #define PASS(n) extern "C" __declspec(naked) void x_##n() { __asm { jmp r_##n } }
-PASS(accept) PASS(getsockname) PASS(htons) PASS(inet_ntoa) PASS(ioctlsocket)
+PASS(getsockname) PASS(htons) PASS(inet_ntoa) PASS(ioctlsocket)
 PASS(ntohs) PASS(recv) PASS(recvfrom) PASS(select) PASS(send) PASS(sendto) PASS(setsockopt)
 PASS(shutdown) PASS(socket) PASS(gethostname) PASS(WSAGetLastError) PASS(__WSAFDIsSet)
 
@@ -165,6 +165,16 @@ extern "C" int WINAPI x_connect(SOCKET s, const sockaddr* a, int n)
         return ((t_connect)r_connect)(s, (sockaddr*)&in, sizeof in);
     }
     return ((t_connect)r_connect)(s, a, n);
+}
+
+typedef SOCKET (WINAPI* t_accept)(SOCKET, sockaddr*, int*);
+extern "C" SOCKET WINAPI x_accept(SOCKET s, sockaddr* a, int* n)
+{
+    SOCKET r = ((t_accept)r_accept)(s, a, n);
+    if (r != INVALID_SOCKET && a && n && *n >= (int)sizeof(sockaddr_in))
+        Log("accept : un joueur se connecte depuis %s:%d", inet_ntoa(((sockaddr_in*)a)->sin_addr), ntohs(((sockaddr_in*)a)->sin_port));
+    else if (r == INVALID_SOCKET) { int e = WSAGetLastError(); if (e != WSAEWOULDBLOCK) Log("accept -> erreur %d", e); WSASetLastError(e); }
+    return r;
 }
 
 static bool EstUneIp(const char* s)
