@@ -4,9 +4,11 @@ Mod pour la version PC française de Need for Speed III : Poursuite Infernale (1
 
 - **Multijoueur en ligne sans serveur** : celui qui crée la partie l'héberge, les autres la voient dans une liste dans le jeu et la rejoignent en un clic.
 - **Voitures et circuit cachés pour tout le monde**, policiers compris, sans code de triche : El Niño, Mercedes CLK-GTR, Jaguar XJR-15, Diablo SV et El Niño de police, le circuit Empire City, et les 4 voitures de police de la circulation (Crown Victoria, Eclipse, Taurus, Range Rover), avec les performances de la Corvette de police.
-- **Vrai 1920 x 1080** avec cnc-ddraw.
+- **Vrai 1920 x 1080** avec cnc-ddraw, et graphismes au maximum dès le premier lancement.
 
 Ce dépôt ne contient **aucun fichier du jeu** : chaque joueur télécharge sa propre copie de NFS3.
+
+**Pour jouer, il suffit du zip** de la page [Releases](https://github.com/Bombe18/Need-for-speed-3-Hot-pursuit/releases) (ou du dossier `zip-joueurs/`, qui contient les mêmes fichiers). Le dossier `dll/` n'est que le code source du mod, utile seulement pour le modifier.
 
 ## Tutoriel : installer et jouer
 
@@ -26,6 +28,7 @@ Ce dépôt ne contient **aucun fichier du jeu** : chaque joueur télécharge sa 
 C'est tout : au premier lancement, le mod prépare le reste lui-même (fichiers en écriture pour les sauvegardes, voitures de police, graphismes au maximum).
 
 Le jeu est déjà installé ? Décompresse simplement le zip dans son dossier (celui qui contient `NFS3.EXE` et `NFS3FR.ISO`).
+
 ### 3. Lancer le jeu
 
 Lance toujours le jeu avec **`Lancer NFS3.bat`** : il monte le CD virtuel `NFS3FR.ISO`, puis lance `NFS3.EXE`. Pour un raccourci : clic droit > Envoyer vers > Bureau.
@@ -41,6 +44,7 @@ Rien à régler : au premier lancement, le mod met les graphismes au maximum (19
 Le jeu s'ouvre en **plein écran fenêtré** (sans bordure). **Alt+Entrée** le passe dans une fenêtre normale, et inversement.
 
 Si le jeu se ferme au départ d'une course, mets **Reflets** sur Non dans Options > Graphismes.
+
 ### 5. Tes réglages
 
 `nfs3online.ini` (s'ouvre avec le Bloc-notes) :
@@ -54,7 +58,7 @@ Si le jeu se ferme au départ d'une course, mets **Reflets** sur Non dans Option
 
 ### Désinstaller le mod
 
-Supprime `wsock32.dll`, `ddraw.dll`, `ddraw.ini`, `nfs3online.ini` et les dossiers `GAMEDATA\CARMODEL\PCVI`, `PMIT`, `PFRD` et `PRRV`.
+Supprime `wsock32.dll`, `ddraw.dll`, `ddraw.ini`, `nfs3online.ini`, `Lancer NFS3.bat` et les dossiers `GAMEDATA\CARMODEL\PCVI`, `PMIT`, `PFRD` et `PRRV`.
 
 ## Jouer en ligne
 
@@ -78,17 +82,22 @@ Pour jouer seulement entre amis, choisissez tous le même nom de salon (`salon=.
 - Deux joueurs derrière la même box passent par le réseau local.
 - La course elle-même passe directement entre les joueurs, avec le réseau d'origine du jeu.
 - Les voitures cachées : la fonction du jeu qui les verrouille (0x439c10) est modifiée en mémoire au lancement, ainsi que la lecture de « Empire City gagné » (0x44c2af). NFS3.EXE et la sauvegarde ne sont pas modifiés. `voitures_cachees=0` pour revenir au jeu d'origine.
+- Au lancement, la DLL enlève aussi la lecture seule des fichiers copiés du CD (sinon le jeu ne peut pas enregistrer), débloque les résolutions larges dans le menu (en mémoire, NFS3.EXE n'est pas modifié) et, une seule fois, met les graphismes au maximum.
 - Les voitures de police de la circulation (`TRAFFIC\PURSUIT`) n'ont pas de fiche de menu : la DLL, au premier lancement, leur donne celle de la Corvette de police, ainsi que sa fiche technique pour qu'elles aient les mêmes performances (nom changé, numéro de série unique 40 à 43, sinon le jeu refuse avec « Duplicate cars »).
 
 Les adresses IP publiques des hôtes sont visibles par quiconque connaît le nom du salon.
 
-## Compiler
+## Contenu du dépôt
 
-La DLL, avec Visual Studio 2022 (outils C++ x86) : `dll\build.cmd`. Résultat : `bin\wsock32.dll` (32 bits).
+- `zip-joueurs/` : **le contenu du zip**, prêt à jouer :
+  - `wsock32.dll` : le mod (multijoueur en ligne, contenus cachés, graphismes) ;
+  - `ddraw.dll` et `ddraw.ini` : cnc-ddraw (https://github.com/FunkyFr3sh/cnc-ddraw, licence MIT), pour l'image en 1080p ;
+  - `Lancer NFS3.bat` : monte le CD virtuel et lance le jeu ;
+  - `install.win` : les chemins du jeu (normalement écrit par l'installation d'origine) ;
+  - `nfs3online.ini` : tes réglages ;
+  - `LISEZ-MOI NFS3 en ligne.txt` : ce tutoriel en résumé.
+- `dll/` : le code source de `wsock32.dll`. Pas besoin pour jouer.
 
-Le zip de la release = le contenu de `zip-joueurs/`, qui contient aussi la DLL compilée (`wsock32.dll`) et le `ddraw.dll` de cnc-ddraw (https://github.com/FunkyFr3sh/cnc-ddraw, licence MIT).
+## Compiler (seulement pour modifier le mod)
 
-## Contenu
-
-- `dll/` : code de la DLL (réseau, annonces, écran en jeu, voitures et circuit cachés, 1080p et graphismes au maximum).
-- `zip-joueurs/` : le reste du zip (lanceur, `install.win` avec les chemins du jeu, réglages de cnc-ddraw et du mod, lisez-moi).
+Avec Visual Studio 2022 (outils C++ x86) : `dll\build.cmd`. Résultat : `bin\wsock32.dll` (32 bits), à copier dans `zip-joueurs/`.
