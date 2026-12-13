@@ -68,6 +68,7 @@ void ChargerReglages()
     g_cfg.actif = GetPrivateProfileIntA("nfs3online", "actif", 1, ini.c_str()) != 0;
     g_cfg.upnp = GetPrivateProfileIntA("nfs3online", "upnp", 1, ini.c_str()) != 0;
     g_cfg.bonus = GetPrivateProfileIntA("nfs3online", "voitures_cachees", 1, ini.c_str()) != 0;
+    g_cfg.hd = GetPrivateProfileIntA("nfs3online", "hd", 1, ini.c_str()) != 0;
     if (GetFileAttributesA(ini.c_str()) == INVALID_FILE_ATTRIBUTES) {
         WritePrivateProfileStringA("nfs3online", "salon", g_cfg.salon.c_str(), ini.c_str());
         WritePrivateProfileStringA("nfs3online", "pseudo", "", ini.c_str());

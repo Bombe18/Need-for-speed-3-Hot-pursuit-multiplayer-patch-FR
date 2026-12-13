@@ -671,6 +671,7 @@ void OverlayDemarrer()
     InitializeCriticalSection(&g_lock);
     g_pid = GetCurrentProcessId();
     if (!VersionReconnue()) { Log("Version de NFS3.EXE non reconnue : interface en jeu desactivee"); return; }
-    if (g_cfg.bonus) DebloquerVoitures();   // tout de suite : le jeu construit ses listes de voitures au demarrage
+    if (g_cfg.hd) Patch1080p();
+    if (g_cfg.bonus) { CreerVoituresPolice(); DebloquerVoitures(); }   // tout de suite : le jeu construit ses listes de voitures au demarrage
     CreateThread(NULL, 0, OverlayThread, NULL, 0, NULL);
 }

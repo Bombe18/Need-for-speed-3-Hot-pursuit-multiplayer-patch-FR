@@ -18,6 +18,7 @@ struct Reglages {
     bool actif;
     bool upnp;     // ouvrir le port sur la box automatiquement
     bool bonus;    // debloquer les voitures cachees (comme les codes de triche), policiers compris
+    bool hd;       // resolutions larges (1080p) dans le menu, en memoire
 };
 extern Reglages g_cfg;
 void ChargerReglages();
@@ -44,6 +45,9 @@ void HoteArreter(SOCKET s);
 
 // Fenetre "Parties en ligne" dans le jeu
 void OverlayDemarrer();
+// contenu.cpp : 1080p en memoire, voitures de police de la circulation
+void Patch1080p();
+void CreerVoituresPolice();
 void OverlayMontrer(bool visible);
 bool OverlayVisible();
 // Partie choisie dans la liste (ip vide si aucune)

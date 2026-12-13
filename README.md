@@ -12,6 +12,10 @@ La version française du jeu est présentée sur Abandonware France : [https://w
 
 ## Installation
 
+**Le plus simple** : télécharge `NFS3-en-ligne.zip` dans la page [Releases](https://github.com/Bombe18/Need-for-speed-3-Hot-pursuit/releases) et copie tout son contenu dans le dossier du jeu (celui qui contient NFS3.EXE). Au premier lancement, la DLL fait le reste elle-même : 1080p en mémoire (NFS3.EXE n'est pas modifié), voitures cachées, Empire City, et fabrication des 4 voitures de police de la circulation.
+
+Sinon, l'installateur :
+
 1. Télécharge **`Installer.NFS3.en.ligne.exe`** dans la page [Releases](https://github.com/Bombe18/Need-for-speed-3-Hot-pursuit/releases).
 2. Lance-le. Il trouve tout seul le dossier du jeu (sinon, « Parcourir... »).
 3. Mets ton pseudo, coche ce que tu veux, clique sur **Installer**.
