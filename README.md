@@ -86,7 +86,7 @@ Les adresses IP publiques des hôtes sont visibles par quiconque connaît le nom
 
 La DLL, avec Visual Studio 2022 (outils C++ x86) : `dll\build.cmd`. Résultat : `bin\wsock32.dll` (32 bits).
 
-Le zip de la release = le contenu de `zip-joueurs/` + `wsock32.dll` + le `ddraw.dll` de cnc-ddraw (https://github.com/FunkyFr3sh/cnc-ddraw, licence MIT).
+Le zip de la release = le contenu de `zip-joueurs/`, qui contient aussi la DLL compilée (`wsock32.dll`) et le `ddraw.dll` de cnc-ddraw (https://github.com/FunkyFr3sh/cnc-ddraw, licence MIT).
 
 ## Contenu
 

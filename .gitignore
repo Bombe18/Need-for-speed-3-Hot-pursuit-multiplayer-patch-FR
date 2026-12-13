@@ -32,3 +32,6 @@ bin/
 *.exp
 *.log
 release/
+
+# Le contenu du zip est complet dans zip-joueurs (DLL du mod et cnc-ddraw compris)
+!zip-joueurs/*.dll
