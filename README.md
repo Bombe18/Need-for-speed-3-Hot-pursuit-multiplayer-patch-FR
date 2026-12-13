@@ -36,7 +36,7 @@ Ne déplace et ne renomme pas `NFS3FR.ISO` : il doit rester dans le dossier du j
 
 ### 4. Régler l'image
 
-Le jeu s'ouvre **en fenêtre** (Alt+Tab possible). **Alt+Entrée** passe en plein écran et revient en fenêtre.
+Le jeu s'ouvre en **plein écran fenêtré** (sans bordure). **Alt+Entrée** le passe dans une fenêtre normale, et inversement.
 
 Dans le jeu, Options > Graphismes : **1920 x 1080 x 16**, Format 16/9 **Oui**.
 **Laisse « Reflets » sur Non** : avec Oui, le jeu se ferme au départ de la course.
