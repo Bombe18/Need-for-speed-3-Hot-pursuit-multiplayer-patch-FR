@@ -214,6 +214,10 @@ static HANDLE g_hoteStop, g_hoteThread;
 static CRITICAL_SECTION g_hoteLock;
 static bool g_hoteInit;
 
+// Dialogue en cours dans le jeu ([0x558b14]) : 2 et 3 = on rejoint une partie (Participer)
+static int DialogueJeu() { __try { return *(volatile int*)0x558b14; } __except (EXCEPTION_EXECUTE_HANDLER) { return -1; } }
+static bool Rejoint() { int d = DialogueJeu(); return d == 2 || d == 3; }
+
 static DWORD WINAPI HoteThread(LPVOID arg)
 {
     HANDLE stop = (HANDLE)arg;
@@ -226,6 +230,10 @@ static DWORD WINAPI HoteThread(LPVOID arg)
     std::string ip = IpPublique();
     Log("Hote : ip publique %s", ip.c_str());
     std::string nom = g_cfg.pseudo;
+    // Le jeu ouvre aussi son port quand on REJOINT une partie : dans ce cas, pas d'annonce
+    // (sinon le joueur apparait dans la liste comme s'il avait cree une partie).
+    for (int i = 0; i < 15 && !Rejoint() && DialogueJeu() == 1; i++) Sleep(100);
+    if (Rejoint()) { Log("Hote : on rejoint une partie, pas d'annonce"); ip.clear(); }
     if (!ip.empty()) {
         do {
             bool ok = Annoncer(id, ip, g_cfg.port, true, nom);
